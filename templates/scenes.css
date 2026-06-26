@@ -1,0 +1,62 @@
+﻿/* ===== 场景 4 强化学习 ===== */
+.viz-rl { width: 720px; height: 720px; right: 140px; top: 240px; }
+.viz-rl .rl-board { position:absolute; left: 50%; top: 160px; transform: translateX(-50%); width: 520px; height: 520px; background: rgba(0,0,0,.5); border: 2px solid rgba(0,229,255,.35); display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(6, 1fr); gap: 2px; padding: 2px; }
+.viz-rl .rl-board::before { content: ""; position:absolute; inset:-40px; background: linear-gradient(135deg, rgba(0,229,255,.25), rgba(124,92,255,.25)); filter: blur(30px); opacity: .7; z-index: -1; }
+.viz-rl .rl-board > * { position: relative; }
+.viz-rl .agent { width: 100%; height: 100%; background: #00e5ff; border-radius: 4px; box-shadow: 0 0 20px #00e5ff; grid-area: 6/1 / span 1 / span 1; opacity:0; }
+.viz-rl .goal { width: 100%; height: 100%; background: #ffd166; border-radius: 4px; box-shadow: 0 0 20px #ffd166; grid-area: 1/6 / span 1 / span 1; opacity:0; }
+.viz-rl .reward { position:absolute; right: 50%; transform: translateX(50%); font-family:"JetBrains Mono",monospace; font-weight:800; font-size: 28px; color:#6dd3ff; opacity:0; }
+.viz-rl #rl-r1 { top: 32px; right: 42%; }
+.viz-rl #rl-r2 { top: 68px; right: 58%; }
+.viz-rl #rl-r3 { top: 10px; right: 12%; }
+.viz-rl .score { position:absolute; top: 60px; left: 50%; transform: translateX(-50%); font-family:"JetBrains Mono",monospace; font-size: 26px; letter-spacing:.2em; color:#9be8ff; opacity:0; }
+.viz-rl .score b { color:#00e5ff; }
+
+/* ===== 场景 5 LLM ===== */
+.viz-llm { width: 760px; height: 700px; right: 120px; top: 240px; }
+.viz-llm .layers { position:absolute; left: 50%; transform: translateX(-50%); top: 120px; width: 600px; height: 300px; display: flex; flex-direction: column; gap: 22px; }
+.viz-llm .layer { width: 100%; height: 28px; background: linear-gradient(90deg, rgba(0,229,255,.45), rgba(124,92,255,.45)); border-radius: 999px; filter: blur(6px); opacity:0; }
+.viz-llm .layer.l1 { width: 580px; }
+.viz-llm .layer.l2 { width: 620px; }
+.viz-llm .layer.l3 { width: 560px; }
+.viz-llm .layer.l4 { width: 640px; }
+.viz-llm .tokens { position:absolute; top: 460px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; width: 700px; }
+.viz-llm .tok { padding: 10px 16px; background: rgba(0,229,255,.12); border: 1px solid rgba(0,229,255,.5); border-radius: 8px; font-family:"JetBrains Mono",monospace; font-size: 22px; color:#9be8ff; opacity:0; }
+.viz-llm .label { position:absolute; top: 600px; left: 50%; transform: translateX(-50%); font-family:"Orbitron",monospace; font-size: 24px; letter-spacing:.2em; color:rgba(155,232,255,.8); opacity:0; }
+
+/* ===== 场景 6 自主 Agent ===== */
+.viz-agent { width: 760px; height: 720px; right: 120px; top: 240px; }
+.viz-agent .tool { position:absolute; width: 170px; padding: 14px 18px; border:1px solid rgba(124,92,255,.6); border-radius: 12px; background: rgba(124,92,255,.1); font-family:"Noto Sans SC",sans-serif; font-size: 26px; font-weight:700; text-align:center; color:#d3c2ff; opacity:0; }
+.viz-agent .t1 { left: 40px; top: 60px; }
+.viz-agent .t2 { left: 250px; top: 20px; }
+.viz-agent .t3 { left: 460px; top: 60px; }
+.viz-agent .t4 { left: 120px; top: 440px; }
+.viz-agent .t5 { left: 400px; top: 440px; }
+.viz-agent .flow { position:absolute; left: 50%; top: 200px; transform: translateX(-50%); display: flex; align-items:center; gap: 18px; }
+.viz-agent .step { padding: 20px 34px; border:1px solid rgba(0,229,255,.65); border-radius: 14px; background: rgba(0,229,255,.12); font-family:"JetBrains Mono",monospace; font-weight:800; font-size: 32px; letter-spacing:.12em; color:#9be8ff; opacity:0; }
+.viz-agent .arrow { width: 54px; height: 3px; background: rgba(0,229,255,.5); opacity:0; }
+.viz-agent .arrow::after { content: ""; position:absolute; right:0; top: -6px; width: 12px; height:12px; border-right:3px solid rgba(0,229,255,.5); border-top:3px solid rgba(0,229,255,.5); transform: rotate(45deg); }
+
+/* ===== 场景 7 多 Agent ===== */
+.viz-multi { width: 760px; height: 760px; right: 120px; top: 220px; }
+.viz-multi .team { position:absolute; inset:0; }
+.viz-multi .a { position:absolute; padding: 16px 22px; border:1px solid rgba(124,92,255,.7); border-radius: 14px; background: rgba(124,92,255,.15); font-family:"JetBrains Mono",monospace; font-weight:700; font-size: 26px; letter-spacing:.18em; color:#d3c2ff; text-align:center; opacity:0; }
+.viz-multi .a1 { left: 50%; top: 60px; transform: translateX(-50%); border-color: #ffd166; background: rgba(255,209,102,.12); color: #ffd166; }
+.viz-multi .a2 { left: 60px; top: 260px; }
+.viz-multi .a3 { left: 50%; top: 540px; transform: translateX(-50%); }
+.viz-multi .a4 { right: 60px; top: 260px; }
+.viz-multi .a5 { right: 160px; top: 540px; }
+.viz-multi .links { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.viz-multi .links line { stroke: rgba(124,92,255,.5); stroke-width: 2; stroke-dasharray: 8 6; stroke-linecap: round; opacity:0; }
+
+/* ===== 场景 8 未来 ===== */
+.viz-future { width: 760px; height: 760px; right: 120px; top: 220px; }
+.viz-future .core { position:absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 160px; height: 160px; border-radius:50%; background: radial-gradient(circle, #00e5ff 0%, #7c5cff 60%); filter: blur(10px); box-shadow: 0 0 100px #00e5ff; opacity:0; }
+.viz-future .p { position:absolute; width: 16px; height: 16px; border-radius:50%; background: #00e5ff; box-shadow: 0 0 12px #00e5ff; opacity:0; }
+.viz-future .p1{left: 120px;top: 220px;} .viz-future .p2{left: 620px;top: 120px;} .viz-future .p3{left: 80px;top: 520px;} .viz-future .p4{left: 680px;top: 580px;}
+.viz-future .p5{left: 280px;top: 100px;} .viz-future .p6{left: 520px;top: 620px;} .viz-future .p7{left: 60px;top: 320px;} .viz-future .p8{left: 720px;top: 320px;}
+.viz-future .p9{left: 220px;top: 620px;} .viz-future .p10{left: 580px;top: 180px;} .viz-future .p11{left: 180px;top: 420px;} .viz-future .p12{left: 620px;top: 420px;}
+.viz-future .p13{left: 380px;top: 80px;} .viz-future .p14{left: 380px;top: 620px;} .viz-future .p15{left: 100px;top: 120px;} .viz-future .p16{left: 700px;top: 120px;}
+.viz-future .slogan { position:absolute; left: 50%; transform: translateX(-50%); bottom: 100px; font-family:"Orbitron",monospace; font-size: 44px; letter-spacing:.2em; color:#fff; opacity:0; text-shadow: 0 0 24px rgba(0,229,255,.7); }
+.viz-future .slogan b { color:#00e5ff; }
+.scene-8 .scene-content .title-line { font-size: 176px; }

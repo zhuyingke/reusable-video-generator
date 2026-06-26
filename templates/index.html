@@ -1,0 +1,244 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>AI Agent 演变史</title>
+<link rel="stylesheet" href="assets/scenes.css" />
+<style>
+/* ======= 字体 ======= */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;800;900&family=Orbitron:wght@600;800;900&family=JetBrains+Mono:wght@500;700&display=swap");
+
+/* ======= 全局 ======= */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #05060d; color: #e6f1ff; font-family: "Noto Sans SC","PingFang SC",sans-serif; }
+
+/* ======= 主舞台 ======= */
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden;
+  background:
+    radial-gradient(1200px 800px at 50% 40%, #0e1a3a 0%, #05060d 60%, #02030a 100%);
+}
+
+/* ======= 网格底纹 ======= */
+.bg-grid { position: absolute; inset: 0; opacity: .35; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(80,170,255,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(80,170,255,.06) 1px, transparent 1px);
+  background-size: 80px 80px; mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 78%); -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 78%); }
+.bg-scan { position: absolute; left: 0; right: 0; height: 280px; top: -300px; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(0,212,255,.10) 40%, rgba(124,92,255,.16) 60%, transparent);
+  filter: blur(2px); }
+.bg-orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .55; pointer-events: none; }
+.bg-orb.b { width: 700px; height: 700px; left: -180px; top: -120px; background: #1d4cff; }
+.bg-orb.p { width: 720px; height: 720px; right: -200px; bottom: -180px; background: #7c5cff; }
+.bg-noise { position: absolute; inset: 0; opacity: .06; pointer-events: none; mix-blend-mode: overlay;
+  background-image: radial-gradient(rgba(255,255,255,.5) 1px, transparent 1px); background-size: 3px 3px; }
+
+/* ======= 顶部 HUD ======= */
+.hud { position: absolute; left: 80px; right: 80px; top: 56px; display: flex; justify-content: space-between; align-items: center;
+  font-family: "JetBrains Mono", monospace; font-size: 22px; letter-spacing: .14em; color: #6dd3ff; opacity: .85; }
+.hud .l, .hud .r { display:flex; align-items:center; gap: 14px; }
+.hud .dot { width: 12px; height: 12px; border-radius: 50%; background: #00e5ff; box-shadow: 0 0 16px #00e5ff; }
+.hud .pipe { width: 1px; height: 20px; background: #6dd3ff; opacity: .5; }
+.hud .brand { color: #fff; font-weight: 800; letter-spacing: .26em; }
+.hud .meta { color: #9bb3d4; }
+
+/* ======= 时间轴 ======= */
+.timeline { position: absolute; left: 80px; right: 80px; bottom: 84px; height: 72px; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
+.timeline .row { display: flex; justify-content: space-between; font-family: "JetBrains Mono", monospace; font-size: 18px; letter-spacing: .18em; color: #6dd3ff; opacity: .8; }
+.timeline .bar { position: relative; height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, rgba(0,229,255,.18), rgba(124,92,255,.18)); overflow: visible; }
+.timeline .bar .fill { position: absolute; left: 0; top: 0; height: 100%; width: 0%; border-radius: 3px;
+  background: linear-gradient(90deg, #00e5ff, #7c5cff); box-shadow: 0 0 18px rgba(0,229,255,.7); }
+.timeline .ticks { position: absolute; inset: 0; display: flex; justify-content: space-between; }
+.timeline .tick { width: 2px; height: 100%; background: rgba(255,255,255,.18); }
+
+/* ======= 场景容器 ======= */
+.scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.scene .scene-content { position: absolute; inset: 0; padding: 180px 140px 200px; display: flex; flex-direction: column; justify-content: center; }
+
+/* ======= 通用文字 ======= */
+.era-tag { display: inline-flex; align-items: center; gap: 14px; padding: 12px 22px; border: 1px solid rgba(0,229,255,.55); border-radius: 999px; font-family: "JetBrains Mono", monospace; font-size: 26px; letter-spacing: .26em; color: #6dd3ff; background: rgba(0,229,255,.06); width: fit-content; }
+.era-tag .led { width: 10px; height: 10px; border-radius: 50%; background: #00e5ff; box-shadow: 0 0 14px #00e5ff; }
+.year-line { margin-top: 28px; font-family: "Orbitron", "JetBrains Mono", monospace; font-weight: 800; font-size: 88px; letter-spacing: .08em; color: #ffffff; text-shadow: 0 0 24px rgba(0,229,255,.25); }
+.title-line { margin-top: 18px; font-weight: 900; font-size: 168px; line-height: 1.02; letter-spacing: .02em; color: #ffffff; text-shadow: 0 0 30px rgba(0,229,255,.18); }
+.title-line .accent { color: #00e5ff; text-shadow: 0 0 24px rgba(0,229,255,.55); }
+.subtitle-en { margin-top: 22px; font-family: "Orbitron", "JetBrains Mono", monospace; font-weight: 600; font-size: 36px; letter-spacing: .42em; color: #7c5cff; }
+.lede { margin-top: 36px; font-size: 48px; line-height: 1.45; font-weight: 600; color: #e6f1ff; max-width: 1500px; }
+.lede .pop { color: #ffd166; }
+.lede .pop2 { color: #00e5ff; }
+
+/* ======= 字幕 ======= */
+#captions { position: absolute; left: 0; right: 0; bottom: 170px; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
+.cap-group { position: absolute; left: 50%; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; }
+.cap-line { font-family: "Noto Sans SC", sans-serif; font-weight: 800; font-size: 58px; letter-spacing: .04em; color: #ffffff;
+  text-shadow: 0 4px 20px rgba(0,0,0,.85), 0 0 22px rgba(0,212,255,.25); white-space: nowrap; }
+.cap-line.alt { font-size: 42px; font-weight: 600; color: #9be8ff; letter-spacing: .14em; }
+
+/* ======= 角标 ======= */
+.corner { position: absolute; width: 80px; height: 80px; border-color: rgba(0,229,255,.6); border-style: solid; border-width: 0; }
+.corner.tl { left: 56px; top: 132px; border-left-width: 2px; border-top-width: 2px; }
+.corner.tr { right: 56px; top: 132px; border-right-width: 2px; border-top-width: 2px; }
+.corner.bl { left: 56px; bottom: 56px; border-left-width: 2px; border-bottom-width: 2px; }
+.corner.br { right: 56px; bottom: 56px; border-right-width: 2px; border-bottom-width: 2px; }
+</style>
+</head>
+<body>
+<!-- 主合成 1920x1080,30fps,76 秒 -->
+<div id="comp-root" data-composition-id="ai-agent-history" data-start="0" data-duration="76" data-width="1920" data-height="1080">
+  <!-- 背景层(常驻) -->
+  <div id="stage" data-start="0" data-duration="76" data-track-index="0">
+    <div class="bg-grid" id="bg-grid"></div>
+    <div class="bg-orb b" id="orb-b"></div>
+    <div class="bg-orb p" id="orb-p"></div>
+    <div class="bg-scan" id="bg-scan"></div>
+    <div class="bg-noise"></div>
+
+    <!-- 角标 -->
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="l"><span class="dot" id="hud-dot"></span><span class="brand">AI · AGENT · HISTORY</span></div>
+      <div class="r"><span class="meta" id="hud-era">PROLOGUE</span><span class="pipe"></span><span class="meta" id="hud-year">1956 → 2026</span></div>
+    </div>
+
+    <!-- 底部时间轴 -->
+    <div class="timeline">
+      <div class="row"><span id="tl-stage">Stage 01 / 08</span><span id="tl-time">00:00 / 01:16</span></div>
+      <div class="bar"><div class="ticks">
+        <span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span>
+        <span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span>
+      </div><div class="fill" id="tl-fill"></div></div>
+    </div>
+
+    <!-- 字幕容器 -->
+    <div id="captions"></div>
+  </div>
+
+
+  <!-- 各场景 -->
+  <div class="scene scene-1 kind-title" id="sc-1" data-start="0.4" data-duration="8.184" data-track-index="1"><div class="scene-content"><div class="era-tag"><span class="led"></span>PROLOGUE · <span style="color:#fff;letter-spacing:.08em">1956 → 2026</span></div><div class="year-line">1956 → 2026</div><div class="title-line"><span class="accent">AI</span> AGENT 演变史</div><div class="subtitle-en">AGENT EVOLUTION</div><div class="lede"><span class="pop2">六十年来,人类一直在追问同一个问题</span> · <span class="pop">机器,究竟能不能成为真正的智能体</span></div></div><div class="viz viz-title" id="viz-1"><div class="halo"></div><div class="rings"><span></span><span></span><span></span></div></div></div>
+  <div class="scene scene-2 kind-origin" id="sc-2" data-start="7.984" data-duration="8.28" data-track-index="1"><div class="scene-content"><div class="era-tag"><span class="led"></span>01 · 起源 · <span style="color:#fff;letter-spacing:.08em">1956</span></div><div class="year-line">1956</div><div class="title-line"><span class="accent">达特</span>茅斯会议</div><div class="subtitle-en">DARTMOUTH WORKSHOP</div><div class="lede"><span class="pop2">人工智能这个词第一次</span> · <span class="pop">写进了计算机的语言</span></div></div><div class="viz viz-origin" id="viz-2"><div class="crt"><div class="line" id="o-l1">&gt; convene: McCarthy · Minsky · Shannon · Rochester</div><div class="line" id="o-l2">&gt; coined: "ARTIFICIAL INTELLIGENCE"</div><div class="line" id="o-l3">&gt; ignite: 8-week summer workshop @ Dartmouth</div></div><div class="big-year">1956</div></div></div>
+  <div class="scene scene-3 kind-rules" id="sc-3" data-start="15.664" data-duration="10.536" data-track-index="1"><div class="scene-content"><div class="era-tag"><span class="led"></span>02 · 符号主义 · <span style="color:#fff;letter-spacing:.08em">1970s — 1980s</span></div><div class="year-line">1970s — 1980s</div><div class="title-line"><span class="accent">专家</span>系统时代</div><div class="subtitle-en">EXPERT SYSTEMS</div><div class="lede"><span class="pop2">规则与知识库推理</span> · <span class="pop">被现实世界的复杂困住</span></div></div><div class="viz viz-rules" id="viz-3"><div class="graph"><span class="edge e1"></span><span class="edge e2"></span><span class="edge e3"></span><span class="edge e4"></span><span class="edge e5"></span><span class="edge e6"></span><span class="edge e7"></span><span class="node n1"></span><span class="node n2"></span><span class="node n3"></span><span class="node n4"></span><span class="node n5"></span><span class="node n6"></span><span class="node n7"></span><span class="node n8"></span></div><div class="chip" id="chip-rule1">IF · symptom = fever</div><div class="chip" id="chip-rule2">THEN · diagnose = MYCIN</div><div class="chip alert" id="chip-rule3">EXCEPTION · world ≠ rules</div></div></div>
+  <div class="scene scene-4 kind-rl" id="sc-4" data-start="25.6" data-duration="10.392" data-track-index="1"><div class="scene-content"><div class="era-tag"><span class="led"></span>03 · 学习 · <span style="color:#fff;letter-spacing:.08em">1990s — 2015</span></div><div class="year-line">1990s — 2015</div><div class="title-line"><span class="accent">强化</span>学习登场</div><div class="subtitle-en">REINFORCEMENT LEARNING</div><div class="lede"><span class="pop2">AlphaGo 击败李世石</span> · <span class="pop">第一次学会在不确定中选择</span></div></div><div class="viz viz-rl" id="viz-4"><div class="rl-board"><div class="agent" id="rl-agent"></div><div class="goal"></div><div class="reward" id="rl-r1">+1</div><div class="reward" id="rl-r2">+1</div><div class="reward" id="rl-r3">+5</div></div><div class="score" id="rl-score">SCORE  <b>0001</b></div></div></div>
+  <div class="scene scene-5 kind-llm" id="sc-5" data-start="35.392" data-duration="10.032" data-track-index="1"><div class="scene-content"><div class="era-tag"><span class="led"></span>04 · 语言 · <span style="color:#fff;letter-spacing:.08em">2020</span></div><div class="year-line">2020</div><div class="title-line"><span class="accent">大语</span>言模型</div><div class="subtitle-en">LARGE LANGUAGE MODELS</div><div class="lede"><span class="pop2">GPT 让机器拥有语言</span> · <span class="pop">开始理解人类的意图</span></div></div><div class="viz viz-llm" id="viz-5"><div class="layers"><div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div><div class="layer l4"></div></div><div class="tokens"><span class="tok t1">人类</span><span class="tok t2">你</span><span class="tok t3">好</span><span class="tok t4">Agent</span><span class="tok t5">help</span><span class="tok t6">plan</span><span class="tok t7">tool</span><span class="tok t8">chain</span><span class="tok t9">next</span><span class="tok t10">→</span></div><div class="label">GPT-3 / 4 / 4o · Claude · Gemini</div></div></div>
+  <div class="scene scene-6 kind-agent" id="sc-6" data-start="44.824" data-duration="10.32" data-track-index="1"><div class="scene-content"><div class="era-tag"><span class="led"></span>05 · 自主 · <span style="color:#fff;letter-spacing:.08em">2023</span></div><div class="year-line">2023</div><div class="title-line"><span class="accent">Ag</span>ent 浪潮</div><div class="subtitle-en">AUTONOMOUS AGENTS</div><div class="lede"><span class="pop2">使用工具 · 规划任务</span> · <span class="pop">自主执行</span></div></div><div class="viz viz-agent" id="viz-6"><div class="tool t1">🔍 SEARCH</div><div class="tool t2">⚙ EXEC</div><div class="tool t3">🧠 PLAN</div><div class="tool t4">📂 FILES</div><div class="tool t5">🔗 API</div><div class="flow"><div class="step s1">GOAL</div><div class="arrow a1"></div><div class="step s2">PLAN</div><div class="arrow a2"></div><div class="step s3">ACT</div><div class="arrow a3"></div><div class="step s4">REFLECT</div></div></div></div>
+  <div class="scene scene-7 kind-multi" id="sc-7" data-start="54.544" data-duration="11.328" data-track-index="1"><div class="scene-content"><div class="era-tag"><span class="led"></span>06 · 协作 · <span style="color:#fff;letter-spacing:.08em">2024 — 2026</span></div><div class="year-line">2024 — 2026</div><div class="title-line">多<span class="accent">智能</span>体协作</div><div class="subtitle-en">MULTI-AGENT</div><div class="lede"><span class="pop2">分工 · 辩论 · 监督</span> · <span class="pop">像团队一样工作</span></div></div><div class="viz viz-multi" id="viz-7"><div class="team"><div class="a a1">PLANNER</div><div class="a a2">CRITIC</div><div class="a a3">CODER</div><div class="a a4">RESEARCHER</div><div class="a a5">EXECUTOR</div><svg class="links" viewBox="0 0 600 600" preserveAspectRatio="none"><line x1="300" y1="60" x2="100" y2="260"/><line x1="300" y1="60" x2="500" y2="260"/><line x1="100" y1="260" x2="220" y2="540"/><line x1="500" y1="260" x2="380" y2="540"/><line x1="100" y1="260" x2="500" y2="260"/><line x1="220" y1="540" x2="380" y2="540"/></svg></div></div></div>
+  <div class="scene scene-8 kind-future" id="sc-8" data-start="65.272" data-duration="8.544" data-track-index="1"><div class="scene-content"><div class="era-tag"><span class="led"></span>07 · 未来 · <span style="color:#fff;letter-spacing:.08em">NEXT</span></div><div class="year-line">NEXT</div><div class="title-line">通用<span class="accent">智能</span>体</div><div class="subtitle-en">AGI PARTNERS</div><div class="lede"><span class="pop2">不再只是工具</span> · <span class="pop">是与人类共创未来的伙伴</span></div></div><div class="viz viz-future" id="viz-8"><div class="core"></div><span class="p p1"></span><span class="p p2"></span><span class="p p3"></span><span class="p p4"></span><span class="p p5"></span><span class="p p6"></span><span class="p p7"></span><span class="p p8"></span><span class="p p9"></span><span class="p p10"></span><span class="p p11"></span><span class="p p12"></span><span class="p p13"></span><span class="p p14"></span><span class="p p15"></span><span class="p p16"></span><div class="slogan">HUMAN <b>×</b> AGENT</div></div></div>
+
+  <!-- 旁白音频 -->
+  <audio id="vo" data-start="0.4" data-duration="75.6" data-track-index="9" src="assets/audio/voiceover.mp3"></audio>
+
+</div> <!-- 主合成闭合 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.out" } });
+  const DUR = 76;
+  const SCENES = [
+    {id:1, start:0.4, dur:7.584, era:"PROLOGUE", year:"1956 → 2026"},
+    {id:2, start:7.984, dur:7.68, era:"01 · 起源", year:"1956"},
+    {id:3, start:15.664, dur:9.936, era:"02 · 符号主义", year:"1970s — 1980s"},
+    {id:4, start:25.6, dur:9.792, era:"03 · 学习", year:"1990s — 2015"},
+    {id:5, start:35.392, dur:9.432, era:"04 · 语言", year:"2020"},
+    {id:6, start:44.824, dur:9.72, era:"05 · 自主", year:"2023"},
+    {id:7, start:54.544, dur:10.728, era:"06 · 协作", year:"2024 — 2026"},
+    {id:8, start:65.272, dur:7.944, era:"07 · 未来", year:"NEXT"}
+  ];
+
+  // ========== 背景常驻动画 ==========
+  tl.to("#bg-grid", { backgroundPositionY: "-80px", repeat: -1, duration: 2, ease: "none" }, 0);
+  tl.to("#bg-scan", { top: "1180px", repeat: -1, duration: 1.8, ease: "none" }, 0);
+  tl.to("#orb-b", { x: 30, y: 20, repeat: -1, yoyo: true, duration: 4.2 }, 0);
+  tl.to("#orb-p", { x: -24, y: -28, repeat: -1, yoyo: true, duration: 5.8 }, 0);
+  tl.to("#hud-dot", { opacity: 0.4, repeat: -1, yoyo: true, duration: 0.9 }, 0);
+  tl.to("#tl-fill", { width: "100%", duration: DUR, ease: "none" }, 0);
+
+  // ========== 场景入场/退场 ==========
+  for (let s of SCENES) {
+    // 入场
+    tl.to(`#sc-${s.id}`, { opacity: 1, duration: 0.4 }, s.start);
+    tl.to(`#sc-${s.id} .scene-content > *`, { opacity: 1, y: 0, stagger: 0.12, duration: 0.6 }, s.start + 0.1);
+    tl.to(`#sc-${s.id} .viz`, { opacity: 1, duration: 0.8 }, s.start + 0.2);
+    // 更新 HUD
+    tl.set("#hud-era", { text: s.era }, s.start);
+    tl.set("#hud-year", { text: s.year }, s.start);
+    tl.set("#tl-stage", { text: `Stage ${s.id.toString().padStart(2, "0")} / 08` }, s.start);
+    tl.set("#tl-time", { text: `${Math.floor(s.start/60).toString().padStart(2,"0")}:${Math.round(s.start%60).toString().padStart(2,"0")} / 01:16` }, s.start);
+    // 退场
+    tl.to(`#sc-${s.id}`, { opacity: 0, duration: 0.4 }, s.start + s.dur - 0.2);
+    tl.to(`#sc-${s.id} .viz`, { opacity: 0, x: 60, duration: 0.4 }, s.start + s.dur - 0.2);
+  }
+
+  // ========== 场景1专属动画:标题光圈 ==========
+  tl.to(".viz-title .rings span", { scale: 1.08, stagger: 0.16, repeat: -1, yoyo: true, duration: 1.6 }, SCENES[0].start + 0.4);
+
+  // ========== 场景2专属动画:CRT打字 ==========
+  const oSt = SCENES[1].start;
+  tl.to("#o-l1", { opacity: 1, duration: 0.01 }, oSt + 0.4);
+  tl.from("#o-l1", { width: 0, duration: 1.0, ease: "none" }, oSt + 0.41);
+  tl.to("#o-l2", { opacity: 1, duration: 0.01 }, oSt + 1.6);
+  tl.from("#o-l2", { width: 0, duration: 1.6, ease: "none" }, oSt + 1.61);
+  tl.to("#o-l3", { opacity: 1, duration: 0.01 }, oSt + 3.4);
+  tl.from("#o-l3", { width: 0, duration: 2.0, ease: "none" }, oSt + 3.41);
+
+  // ========== 场景3专属动画:节点连线 ==========
+  const rlSt = SCENES[2].start;
+  tl.to(".viz-rules .node", { opacity: 1, stagger: 0.15, duration: 0.2 }, rlSt + 0.4);
+  tl.to(".viz-rules .edge", { opacity: 1, stagger: 0.12, duration: 0.2 }, rlSt + 0.4 + 1.2);
+  tl.to("#chip-rule1", { opacity: 1, x: 0, duration: 0.6 }, rlSt + 0.4 + 2.0);
+  tl.to("#chip-rule2", { opacity: 1, x: 0, duration: 0.6 }, rlSt + 0.4 + 2.8);
+  tl.to("#chip-rule3", { opacity: 1, x: 0, duration: 0.6 }, rlSt + 0.4 + 3.6);
+  tl.to("#chip-rule3", { scale: 1.1, repeat: 3, yoyo: true, duration: 0.3 }, rlSt + 0.4 + 4.4);
+
+  // ========== 场景4专属动画:Agent走格子 ==========
+  const rSt = SCENES[3].start;
+  tl.to("#rl-agent", { opacity: 1, duration: 0.3 }, rSt + 0.4);
+  tl.to("#rl-agent", { gridArea: "6/2", duration: 0.3 }, rSt + 0.4 + 0.3);
+  tl.to("#rl-r1", { opacity: 1, y: -24, duration: 0.3 }, rSt + 0.4 + 0.45);
+  tl.to("#rl-agent", { gridArea: "5/2", duration: 0.3 }, rSt + 0.4 + 0.7);
+  tl.to("#rl-r2", { opacity: 1, y: -24, duration: 0.3 }, rSt + 0.4 + 0.85);
+  tl.to("#rl-agent", { gridArea: "4/3", duration: 0.4 }, rSt + 0.4 + 1.2);
+  tl.to("#rl-agent", { gridArea: "3/4", duration: 0.4 }, rSt + 0.4 + 1.8);
+  tl.to("#rl-agent", { gridArea: "2/5", duration: 0.4 }, rSt + 0.4 + 2.4);
+  tl.to("#rl-agent", { gridArea: "1/5", duration: 0.4 }, rSt + 0.4 + 3.0);
+  tl.to("#rl-agent", { gridArea: "1/6", duration: 0.3 }, rSt + 0.4 + 3.6);
+  tl.to("#rl-r3", { opacity: 1, y: -24, duration: 0.3 }, rSt + 0.4 + 3.75);
+  tl.to("#rl-score b", { text: "0100", duration: 0.5, snap: { text: 1 } }, rSt + 0.4 + 4.2);
+  tl.to("#rl-score", { opacity: 1, duration: 0.4 }, rSt + 0.4 + 4.2);
+
+  // ========== 场景5专属动画:LLM层 + token流 ==========
+  const lSt = SCENES[4].start;
+  tl.to(".viz-llm .layer", { opacity: 1, stagger: 0.18, duration: 0.4 }, lSt + 0.4);
+  tl.to(".viz-llm .tok", { opacity: 1, stagger: 0.08, duration: 0.3 }, lSt + 0.4 + 1.0);
+  tl.to(".viz-llm .label", { opacity: 1, duration: 0.6 }, lSt + 0.4 + 2.0);
+
+  // ========== 场景6专属动画:工具 + 流程 ==========
+  const aSt = SCENES[5].start;
+  tl.to(".viz-agent .tool", { opacity: 1, y: 0, stagger: 0.18, duration: 0.5 }, aSt + 0.4);
+  tl.to(".viz-agent .step", { opacity: 1, stagger: 0.15, duration: 0.4 }, aSt + 0.4 + 1.2);
+  tl.to(".viz-agent .arrow", { opacity: 1, stagger: 0.12, duration: 0.3 }, aSt + 0.4 + 1.8);
+
+  // ========== 场景7专属动画:多Agent连线 ==========
+  const mSt = SCENES[6].start;
+  tl.to(".viz-multi .a", { opacity: 1, stagger: 0.16, duration: 0.4 }, mSt + 0.4);
+  tl.to(".viz-multi line", { opacity: 1, stagger: 0.12, duration: 0.4 }, mSt + 0.4 + 1.0);
+
+  // ========== 场景8专属动画:粒子汇聚 ==========
+  const fSt = SCENES[7].start;
+  tl.to(".viz-future .p", { opacity: 1, stagger: 0.08, duration: 0.3 }, fSt + 0.4);
+  tl.to(".viz-future .p", { left: 372, top: 372, stagger: 0.06, duration: 1.0, ease: "power3.in" }, fSt + 0.4 + 0.6);
+  tl.to(".viz-future .core", { opacity: 1, scale: 1.4, duration: 0.8, ease: "elastic.out(1, 0.6)" }, fSt + 0.4 + 1.6);
+  tl.to(".viz-future .slogan", { opacity: 1, y: 0, duration: 0.6 }, fSt + 0.4 + 2.4);
+
+  // ========== 结尾淡出 ==========
+  tl.to("#stage", { opacity: 0, duration: 1.6 }, DUR - 2.0);
+
+  window.__timelines["ai-agent-history"] = tl;
+});
+</script>
+</body>
+</html>

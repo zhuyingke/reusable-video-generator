@@ -1,0 +1,7 @@
+﻿{
+  "scenes": [
+    {"era": "PROLOGUE", "year": "XXXX → YYYY", "title": "技术发展史", "subtitle": "TECH EVOLUTION", "caption": "60年来，人类一直在追问同一个问题", "caption2": "机器，究竟能不能成为真正的智能体", "kind": "title"},
+    {"era": "01 · 起源", "year": "XXXX", "title": "划时代的突破", "subtitle": "BREAKTHROUGH", "caption": "概念第一次被提出", "caption2": "开启了一个全新的领域", "kind": "origin"},
+    {"era": "07 · 未来", "year": "NEXT", "title": "通用智能时代", "subtitle": "FUTURE ERA", "caption": "不再只是工具", "caption2": "是与人类共创未来的伙伴", "kind": "future"}
+  ]
+}
